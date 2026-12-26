@@ -14,32 +14,26 @@ The script requires Python 3, Git, authenticated `gh`, an existing contrib fork,
 and the workspace's `github-pierspad` SSH host. It checks stable release ZIPs,
 CI success and forward-only updates. Version-only semantic-release commits are
 accepted only when parent CI and the release job both succeeded. Any failure
-stops the run and is recorded in the systemd journal.
+stops the run and prints an error.
 
-Unit templates are in `tools/systemd/`. To install elsewhere, adjust the service's
-`WorkingDirectory` to this checkout, copy both units to `~/.config/systemd/user/`,
-run `systemctl --user daemon-reload` and
-`systemctl --user enable --now inkbound-contrib-sync.timer`.
-
-On the current workstation, `inkbound-contrib-sync.timer` runs daily at 18:00 local
-time, with catch-up after downtime. It uses this checkout's script and existing
-GitHub login; it only runs while the user systemd manager is active. This is local
-automation, not a GitHub-hosted service. No copied credentials or additional token
-are needed. Inspect or disable it with:
+Run the script **only on request, after a stable release has finished publishing**.
+There are no timers, scheduled jobs or automatic commit/push hooks. Preview:
 
 ```sh
-systemctl --user status inkbound-contrib-sync.timer
-journalctl --user -u inkbound-contrib-sync.service
-systemctl --user disable --now inkbound-contrib-sync.timer
+python3 tools/sync-contrib.py
+# Only when ready to submit the checked stable releases:
+python3 tools/sync-contrib.py --apply
 ```
 
+A pre-commit or pre-push hook runs before the new release exists and before its
+remote CI completes. It is therefore not the right place to submit that release.
+If automation is wanted later, trigger it after successful stable publication,
+with explicit cross-repository credentials and upstream PR review.
+
 Temporary clones are removed after each run. `KOREADER/notebook-contrib-submission`
-and `KOREADER/contrib` are not inputs to this automation. They may be removed
+and `KOREADER/contrib` are not inputs to this script. They may be removed
 **after** checking for uncommitted changes, local-only branches and useful work in
 initialized submodules. They have deliberately not been deleted by this setup.
-No network writes run inside commit or push hooks: a failed contrib request should
-not block ordinary development, and contrib should follow published stable
-releases rather than every source commit.
 
 ## Notebook organization migration: deferred
 
