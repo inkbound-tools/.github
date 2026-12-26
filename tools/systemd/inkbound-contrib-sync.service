@@ -1,0 +1,8 @@
+[Unit]
+Description=Propose stable Inkbound plugin updates to KOReader contrib
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/ribben/Desktop/pierspad/github/inkbound-tools/organization-profile
+ExecStart=/usr/bin/python3 tools/sync-contrib.py --apply
+TimeoutStartSec=600
